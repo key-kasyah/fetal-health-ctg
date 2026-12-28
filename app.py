@@ -263,10 +263,11 @@ def evaluate(evaluation):
         index=list(evaluation["models"]).index(winner),
     )
     result = evaluation["models"][model]
+    model_key = model.lower().replace(" ", "_")
     names = list(CLASSES.values())
     matrix_column, report_column = st.columns([1, 1.2], gap="medium")
-    left = matrix_column.container(border=True, key="panel_matrix")
-    right = report_column.container(border=True, key="panel_report")
+    left = matrix_column.container(border=True, key=f"panel_matrix_{model_key}")
+    right = report_column.container(border=True, key=f"panel_report_{model_key}")
     left.subheader("Confusion matrix")
     matrix = pd.DataFrame(result["matrix"], index=names, columns=names)
     matrix.index.name = "Aktual"

@@ -191,6 +191,10 @@
     animation: ctg-enter 300ms var(--ctg-motion) both;
 }
 
+[class*="st-key-panel_matrix_"], [class*="st-key-panel_report_"] {
+    animation: ctg-model-switch 420ms var(--ctg-motion) both;
+}
+
 .ctg-metrics {
     display: grid;
     grid-template-columns: repeat(var(--metric-count), minmax(0, 1fr));
@@ -453,6 +457,11 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes ctg-model-switch {
+    from { opacity: 0; transform: translateY(9px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @keyframes ctg-scroll {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
@@ -480,7 +489,8 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ctg-copy, .ctg-trace, .ctg-distribution-bar, .ctg-score-fill, .st-key-panel_prediction { animation: none; }
+    .ctg-copy, .ctg-trace, .ctg-distribution-bar, .ctg-score-fill, .st-key-panel_prediction,
+    [class*="st-key-panel_matrix_"], [class*="st-key-panel_report_"] { animation: none; }
     .st-key-ctg_feature_tabs [role="tabpanel"]:not([hidden]) [data-testid="stNumberInput"] { animation: none; }
     .st-key-ctg_feature_tabs [data-testid="stNumberInputContainer"],
     .st-key-ctg_feature_tabs [data-testid="stNumberInputContainer"] button { transition: none; }
