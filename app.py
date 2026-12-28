@@ -387,10 +387,10 @@ pages = [
 ]
 current_page = st.navigation(pages, position="hidden")
 with st.sidebar:
-    st.html(
-        '<div class="ctg-brand"><span class="ctg-brand-mark" aria-hidden="true"></span>'
-        "<div><strong>Analisis CTG</strong><small>Proyek Data Mining</small></div></div>"
-    )
+    with st.container(key="ctg_brand"):
+        mark, wordmark = st.columns(2, gap="small", vertical_alignment="center")
+        mark.image(str(ROOT / "assets" / "logo-ctg.png"), width=42)
+        wordmark.html('<div class="ctg-brand-copy"><strong>Analisis CTG</strong><small>Proyek Data Mining</small></div>')
     for page in pages:
         st.page_link(page)
 current_page.run()
