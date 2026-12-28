@@ -1,6 +1,6 @@
 import json
 from html import escape
-from math import isfinite
+from math import ceil, isfinite
 
 import altair as alt
 import joblib
@@ -91,6 +91,29 @@ def score_table(results):
     return pd.DataFrame(rows).set_index("Model").style.format("{:.2%}")
 
 
+def distribution_chart(counts, axis_max, tick_step):
+    bars = []
+    for row, color in zip(counts.itertuples(index=False), COLORS):
+        label = escape(row.Kelas)
+        details = f"{row.Jumlah:,}".replace(",", ".") + f" rekaman ({row.Proporsi:.1%})"
+        bars.append(
+            f'<div class="ctg-distribution-row"><dt>{label}</dt>'
+            f'<dd><span class="ctg-distribution-value">{details}</span>'
+            f'<div class="ctg-distribution-bar" aria-hidden="true" title="{label} · {details}" '
+            f'style="width:{row.Jumlah / axis_max:.6%};background:{color}"></div></dd></div>'
+        )
+    ticks = "".join(
+        f'<span style="left:{tick / axis_max:.6%}">{tick:,}</span>'
+        for tick in range(0, axis_max + 1, tick_step)
+    )
+    return (
+        f'<figure class="ctg-distribution" style="--ctg-grid-step:{tick_step / axis_max:.6%}">'
+        f'<dl>{"".join(bars)}</dl>'
+        f'<div class="ctg-distribution-axis" aria-hidden="true">{ticks}</div>'
+        '<figcaption>Jumlah rekaman</figcaption></figure>'
+    )
+
+
 def overview(evaluation, links):
     page_intro(
         "Analisis Kesehatan Janin dari CTG",
@@ -154,14 +177,9 @@ def eda(raw, clean):
     )
     counts = data["Kelas"].value_counts().reindex(CLASSES.values()).rename_axis("Kelas").reset_index(name="Jumlah")
     counts["Proporsi"] = counts["Jumlah"] / len(data)
-    distribution.altair_chart(chart_style(
-        alt.Chart(counts).mark_bar(cornerRadiusEnd=5, size=27).encode(
-            x=alt.X("Jumlah:Q", title="Jumlah rekaman"),
-            y=alt.Y("Kelas:N", sort=list(CLASSES.values()), title=None),
-            color=class_color().legend(None),
-            tooltip=["Kelas:N", "Jumlah:Q", alt.Tooltip("Proporsi:Q", format=".1%")],
-        ).properties(height=165)
-    ), theme=None, width="stretch")
+    tick_step = 200
+    axis_max = ceil(raw[TARGET].value_counts().max() / tick_step) * tick_step
+    distribution.html(distribution_chart(counts, axis_max, tick_step))
     majority = counts.loc[counts["Jumlah"].idxmax()]
     record_count = f"{len(data):,}".replace(",", ".")
     distribution.html(

@@ -256,6 +256,70 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     font-size: .92rem;
 }
 
+.ctg-distribution {
+    --ctg-class-label-width: 6.1rem;
+    --ctg-chart-end-padding: .8rem;
+    margin: .25rem 0;
+    padding-inline-end: var(--ctg-chart-end-padding);
+    color: var(--ctg-muted);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ctg-distribution dl { margin: 0; }
+
+.ctg-distribution-row {
+    display: grid;
+    grid-template-columns: var(--ctg-class-label-width) minmax(0, 1fr);
+    align-items: center;
+}
+
+.ctg-distribution dt {
+    padding-inline-end: .6rem;
+    text-align: right;
+}
+
+.ctg-distribution dd {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    height: 2.5rem;
+    border-inline-end: 1px solid var(--ctg-border);
+    background-image: linear-gradient(to right, var(--ctg-border) 1px, transparent 1px);
+    background-size: var(--ctg-grid-step) 100%;
+}
+
+.ctg-distribution-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.ctg-distribution-bar {
+    height: 1.65rem;
+    border-radius: 0 .3rem .3rem 0;
+    transform-origin: left center;
+    animation: ctg-bar-fill 850ms ease-in-out both;
+}
+
+.ctg-distribution-axis {
+    position: relative;
+    height: 1.45rem;
+    margin: .4rem 0 0 var(--ctg-class-label-width);
+}
+
+.ctg-distribution-axis span { position: absolute; transform: translateX(-50%); }
+.ctg-distribution-axis span:first-child { transform: none; }
+.ctg-distribution-axis span:last-child { transform: translateX(-75%); }
+
+.ctg-distribution figcaption {
+    margin-inline-start: var(--ctg-class-label-width);
+    text-align: center;
+    font-weight: 650;
+}
+
 .ctg-scores {
     max-width: 45rem;
     margin: .25rem 0;
@@ -300,7 +364,7 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     height: 100%;
     border-radius: inherit;
     transform-origin: left center;
-    animation: ctg-score-fill 560ms var(--ctg-motion) 90ms both;
+    animation: ctg-bar-fill 560ms var(--ctg-motion) 90ms both;
 }
 
 @keyframes ctg-enter {
@@ -313,7 +377,7 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     to { transform: translateX(-50%); }
 }
 
-@keyframes ctg-score-fill {
+@keyframes ctg-bar-fill {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
 }
@@ -324,13 +388,15 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     .ctg-hero { grid-template-columns: minmax(0, 1fr); }
     .ctg-hero h1 { text-wrap: wrap; }
     .ctg-metrics.ctg-metrics-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ctg-distribution-axis span:not(:nth-child(3n + 1)):not(:last-child) { display: none; }
 }
 
 @media (max-width: 420px) {
     .ctg-metric dt { font-size: .74rem; }
+    .ctg-distribution { --ctg-class-label-width: 5rem; --ctg-chart-end-padding: .3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ctg-copy, .ctg-trace, .ctg-score-fill, .st-key-panel_prediction { animation: none; }
+    .ctg-copy, .ctg-trace, .ctg-distribution-bar, .ctg-score-fill, .st-key-panel_prediction { animation: none; }
     [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]::before { transition: none; }
 }
