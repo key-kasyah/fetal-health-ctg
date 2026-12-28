@@ -247,6 +247,15 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
 
 [data-testid="stTabs"] [role="tablist"] { gap: .75rem; }
 
+.st-key-ctg_feature_tabs [role="tabpanel"]:not([hidden]) [data-testid="stNumberInput"] {
+    animation: ctg-enter 360ms var(--ctg-motion) var(--ctg-field-delay, 0ms) both;
+}
+
+.st-key-ctg_feature_tabs [data-testid="stElementContainer"]:nth-child(2) { --ctg-field-delay: 45ms; }
+.st-key-ctg_feature_tabs [data-testid="stElementContainer"]:nth-child(3) { --ctg-field-delay: 90ms; }
+.st-key-ctg_feature_tabs [data-testid="stElementContainer"]:nth-child(4) { --ctg-field-delay: 135ms; }
+.st-key-ctg_feature_tabs [data-testid="stElementContainer"]:nth-child(n+5) { --ctg-field-delay: 180ms; }
+
 .ctg-finding {
     padding: .875rem 1rem;
     border-left: 3px solid var(--ctg-teal);
@@ -398,5 +407,6 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
 
 @media (prefers-reduced-motion: reduce) {
     .ctg-copy, .ctg-trace, .ctg-distribution-bar, .ctg-score-fill, .st-key-panel_prediction { animation: none; }
+    .st-key-ctg_feature_tabs [role="tabpanel"]:not([hidden]) [data-testid="stNumberInput"] { animation: none; }
     [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]::before { transition: none; }
 }

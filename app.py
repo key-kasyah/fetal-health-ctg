@@ -290,7 +290,9 @@ def predict(evaluation):
     values = evaluation["examples"][example]
     with st.form(f"predict_{example}"):
         st.subheader("Fitur rekaman CTG")
-        activity, variability, histogram = st.tabs(["Aktivitas CTG", "Variabilitas", "Histogram"])
+        activity, variability, histogram = st.container(key="ctg_feature_tabs").tabs(
+            ["Aktivitas CTG", "Variabilitas", "Histogram"]
+        )
         inputs = {}
         features = list(FEATURES.items())
         for tab, group in zip(
