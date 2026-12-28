@@ -17,7 +17,7 @@ Prediksi `fetal_health` sebagai klasifikasi terawasi multikelas (1 = Normal, 2 =
 - **Logistic Regression** menggunakan `StandardScaler` di dalam pipeline dan bobot kelas seimbang.
 - **Random Forest** menggunakan 300 pohon dan bobot kelas seimbang.
 
-Setelah menghapus 17 duplikat, 2.109 rekaman dibagi secara stratifikasi menjadi 1.687 latih dan 422 uji dengan seed 42. Pemilihan model memakai rerata macro F1 validasi silang stratifikasi 5 fold pada data latih. Model yang dipilih, **Random Forest**, dilatih dengan seluruh set latih dan disimpan pada `artifacts/model.joblib`. Kedua model dievaluasi pada set uji yang sama.
+Setelah menghapus 13 duplikat persis dan 4 baris dengan fitur identik serta label yang bertentangan, 2.109 rekaman dibagi secara stratifikasi menjadi 1.687 latih dan 422 uji dengan seed 42. Pemilihan model memakai rerata macro F1 validasi silang stratifikasi 5 fold pada data latih. Model yang dipilih, **Random Forest**, dilatih dengan seluruh set latih dan disimpan pada `artifacts/model.joblib`. Kedua model dievaluasi pada set uji yang sama.
 
 ## 3. Evaluasi model
 

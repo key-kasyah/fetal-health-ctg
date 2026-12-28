@@ -1,4 +1,5 @@
 import json
+from html import escape
 from math import isfinite
 
 import altair as alt
@@ -13,6 +14,7 @@ from project import (
 
 
 st.set_page_config(page_title="Analisis CTG Janin", page_icon="🫀", layout="wide")
+st.html(ROOT / "style.css")
 
 
 @st.cache_data
@@ -35,6 +37,36 @@ def class_color():
     )
 
 
+def page_intro(title, description, *, hero=False):
+    style = "ctg-hero" if hero else "ctg-page"
+    trace = '<div class="ctg-trace" aria-hidden="true"><span></span></div>' if hero else ""
+    st.html(
+        f'<div class="{style}">{trace}<div class="ctg-copy">'
+        f"<h1>{escape(title)}</h1><p>{escape(description)}</p></div></div>"
+    )
+
+
+def metric_cards(*items):
+    cards = "".join(
+        f'<div class="ctg-metric"><span>{escape(label)}</span>'
+        f"<strong>{escape(str(value))}</strong></div>"
+        for label, value in items
+    )
+    st.html(f'<div class="ctg-metrics ctg-metrics-{len(items)}" style="--metric-count:{len(items)}">{cards}</div>')
+
+
+def chart_style(chart):
+    return (
+        chart.configure(background="transparent")
+        .configure_view(strokeOpacity=0)
+        .configure_axis(
+            domain=False, ticks=False, gridColor="#dce9e5", labelColor="#4a6468",
+            titleColor="#29484b", labelPadding=8, titlePadding=12, labelFontSize=12,
+        )
+        .configure_legend(labelColor="#29484b", titleColor="#29484b", labelFontSize=12)
+    )
+
+
 def score_table(results):
     rows = []
     for name, result in results.items():
@@ -52,84 +84,102 @@ def score_table(results):
 
 
 def overview(evaluation, links):
-    st.title("Analisis Kesehatan Janin dari CTG")
-    st.write("Proyek data mining untuk klasifikasi Normal, Suspect, dan Pathological.")
+    page_intro(
+        "Analisis Kesehatan Janin dari CTG",
+        "Klasifikasi rekaman kardiotokografi ke dalam kategori Normal, Suspect, dan Pathological.",
+        hero=True,
+    )
     winner = evaluation["winner"]
     result = evaluation["models"][winner]
-    first, second, third = st.columns(3)
-    first.metric("Rekaman Kaggle", f'{evaluation["raw_rows"]:,}'.replace(",", "."))
-    second.metric("Akurasi uji", f'{result["accuracy"]:.2%}')
-    third.metric("Macro F1 uji", f'{result["report"]["macro avg"]["f1-score"]:.2%}')
-
-    st.subheader("1. Business problem dan data problem")
-    st.markdown(f"**Business problem**  \n{BUSINESS_PROBLEM}")
-    st.markdown(f"**Data problem**  \n{DATA_PROBLEM}")
-    st.subheader("2. Algoritma pemodelan")
-    st.write(
-        "Logistic Regression dengan StandardScaler dan Random Forest dengan 300 pohon. "
-        f"Keduanya memakai bobot kelas seimbang. {winner} dipilih berdasarkan rerata "
-        "macro F1 validasi silang 5 fold pada data latih, kemudian disimpan sebagai model.joblib."
+    metric_cards(
+        ("Rekaman Kaggle", f'{evaluation["raw_rows"]:,}'.replace(",", ".")),
+        ("Akurasi uji", f'{result["accuracy"]:.2%}'),
+        ("Macro F1 uji", f'{result["report"]["macro avg"]["f1-score"]:.2%}'),
     )
-    st.subheader("3. Hasil evaluasi")
-    st.dataframe(score_table(evaluation["models"]))
-    st.caption("Accuracy, precision, recall dan macro F1 pada tabel dihitung dari set uji. CV memakai data latih.")
-    st.write("Rincian per kelas dan confusion matrix tersedia pada halaman Evaluasi Model.")
-    st.subheader("4. URL proyek")
-    columns = st.columns(2)
-    for column, key, label in zip(columns, ("streamlit", "github"), ("Aplikasi Streamlit", "Repositori GitHub")):
-        if links[key]:
-            column.link_button(label, links[key])
-            column.caption(links[key])
-        else:
-            column.caption(f"{label} belum dipublikasikan.")
-    st.markdown(f"[Dataset Kaggle]({KAGGLE}) · [Dataset sumber UCI]({UCI})")
+    problem, modeling = st.columns([1.18, 1], gap="medium")
+    with problem.container(border=True, key="panel_problem"):
+        st.subheader("1. Business problem dan data problem")
+        st.markdown(f"**Business problem**\n\n{BUSINESS_PROBLEM}")
+        st.markdown(f"**Data problem**\n\n{DATA_PROBLEM}")
+    with modeling.container(border=True, key="panel_modeling"):
+        st.subheader("2. Algoritma pemodelan")
+        st.markdown(
+            "- **Logistic Regression** memakai StandardScaler dan bobot kelas seimbang.\n"
+            "- **Random Forest** memakai 300 pohon dan bobot kelas seimbang."
+        )
+        st.write(
+            f"{winner} dipilih berdasarkan rerata macro F1 validasi silang 5 fold pada data latih "
+            "dan disimpan sebagai model.joblib."
+        )
+    with st.container(border=True, key="panel_overview_scores"):
+        st.subheader("3. Hasil evaluasi")
+        st.dataframe(score_table(evaluation["models"]), width="stretch")
+        st.caption("Accuracy, precision, recall dan macro F1 pada tabel dihitung dari set uji. CV memakai data latih.")
+        st.page_link(pages[2], label="Lihat metrik per kelas dan confusion matrix", icon=":material/arrow_forward:")
+    with st.container(border=True, key="panel_links"):
+        st.subheader("4. URL proyek")
+        columns = st.columns(2)
+        for column, key, label, icon in zip(
+            columns, ("streamlit", "github"), ("Aplikasi Streamlit", "Repositori GitHub"),
+            (":material/language:", ":material/code:"),
+        ):
+            if links[key]:
+                column.link_button(label, links[key], icon=icon, width="stretch")
+                column.caption(links[key])
+            else:
+                column.caption(f"{label} belum dipublikasikan.")
+        st.markdown(f"[Dataset Kaggle]({KAGGLE}) · [Dataset sumber UCI]({UCI})")
     st.info(LIMITATION)
 
 
 def eda(raw, clean):
-    st.title("Eksplorasi Data")
-    st.write("Bandingkan distribusi kelas dan fitur pada rekaman kardiotokografi.")
-    cards = st.columns(4)
-    cards[0].metric("Baris asli", len(raw))
-    cards[1].metric("Fitur numerik", len(FEATURES))
-    cards[2].metric("Nilai kosong", int(raw.isna().sum().sum()))
-    cards[3].metric("Duplikat persis", int(raw.duplicated().sum()))
-    choice = st.radio("Dataset", ["Setelah pembersihan", "Data asli"], horizontal=True)
+    page_intro("Eksplorasi Data", "Bandingkan distribusi kelas dan fitur pada rekaman kardiotokografi.")
+    metric_cards(
+        ("Baris asli", f"{len(raw):,}".replace(",", ".")), ("Fitur numerik", len(FEATURES)),
+        ("Nilai kosong", int(raw.isna().sum().sum())), ("Duplikat persis", int(raw.duplicated().sum())),
+    )
+    distribution = st.container(border=True, key="panel_distribution")
+    distribution.subheader("Distribusi kelas")
+    choice = distribution.radio("Dataset", ["Setelah pembersihan", "Data asli"], horizontal=True)
     data = (clean if choice == "Setelah pembersihan" else raw).assign(
         Kelas=lambda frame: frame[TARGET].map(CLASSES)
     )
     counts = data["Kelas"].value_counts().reindex(CLASSES.values()).rename_axis("Kelas").reset_index(name="Jumlah")
     counts["Proporsi"] = counts["Jumlah"] / len(data)
-    st.subheader("Distribusi kelas")
-    st.altair_chart(
-        alt.Chart(counts).mark_bar(cornerRadiusEnd=5).encode(
+    distribution.altair_chart(chart_style(
+        alt.Chart(counts).mark_bar(cornerRadiusEnd=5, size=27).encode(
             x=alt.X("Jumlah:Q", title="Jumlah rekaman"),
             y=alt.Y("Kelas:N", sort=list(CLASSES.values()), title=None),
             color=class_color().legend(None),
             tooltip=["Kelas:N", "Jumlah:Q", alt.Tooltip("Proporsi:Q", format=".1%")],
-        ).properties(height=205)
-    )
+        ).properties(height=165)
+    ), theme=None, width="stretch")
     majority = counts.loc[counts["Jumlah"].idxmax()]
-    st.caption(f'{majority["Kelas"]} mencakup {majority["Proporsi"]:.1%} dari {len(data):,} rekaman yang ditampilkan.')
+    record_count = f"{len(data):,}".replace(",", ".")
+    distribution.html(
+        f'<div class="ctg-finding"><strong>{escape(majority["Kelas"])}</strong> mencakup '
+        f'{majority["Proporsi"]:.1%} dari {record_count} rekaman yang ditampilkan.</div>'
+    )
 
-    st.subheader("Distribusi dan hubungan fitur")
-    selected = st.multiselect("Filter kelas", list(CLASSES.values()), default=list(CLASSES.values()))
+    exploration = st.container(border=True, key="panel_exploration")
+    exploration.subheader("Distribusi dan hubungan fitur")
+    selected = exploration.multiselect("Filter kelas", list(CLASSES.values()), default=list(CLASSES.values()))
     if not selected:
-        st.info("Pilih minimal satu kelas untuk menampilkan grafik.")
+        exploration.info("Pilih minimal satu kelas untuk menampilkan grafik.")
         return
     filtered = data[data["Kelas"].isin(selected)]
-    left, right = st.columns(2)
+    left, right = exploration.columns(2)
     x = left.selectbox("Fitur utama", list(FEATURES), format_func=FEATURES.get)
     y = right.selectbox("Fitur pembanding", list(FEATURES), index=7, format_func=FEATURES.get)
-    histogram, scatter = st.tabs(["Histogram", "Scatter plot"])
-    histogram.altair_chart(
+    histogram, scatter = exploration.tabs(["Histogram", "Scatter plot"])
+    histogram.altair_chart(chart_style(
         alt.Chart(filtered).mark_bar(opacity=0.65).encode(
             x=alt.X(field=x, type="quantitative", bin=alt.Bin(maxbins=30), title=FEATURES[x]),
             y=alt.Y("count():Q", stack=None, title="Jumlah rekaman"),
             color=class_color(), tooltip=["Kelas:N", alt.Tooltip("count():Q", title="Jumlah")],
         ).properties(height=320)
-    )
-    scatter.altair_chart(
+    ), theme=None, width="stretch")
+    scatter.altair_chart(chart_style(
         alt.Chart(filtered).mark_circle(size=45, opacity=0.5).encode(
             x=alt.X(field=x, type="quantitative", scale=alt.Scale(zero=False), title=FEATURES[x]),
             y=alt.Y(field=y, type="quantitative", scale=alt.Scale(zero=False), title=FEATURES[y]),
@@ -137,44 +187,58 @@ def eda(raw, clean):
                 alt.Tooltip(field=key, type="quantitative", title=FEATURES[key]) for key in dict.fromkeys([x, y])
             ]],
         ).properties(height=320).interactive()
-    )
+    ), theme=None, width="stretch")
     with st.expander("Statistik dan pratinjau data"):
         st.dataframe(filtered[list(FEATURES)].describe().T.style.format("{:.4g}"))
         st.dataframe(filtered.head(50), hide_index=True)
 
 
 def evaluate(evaluation):
-    st.title("Evaluasi Model")
-    st.write(
-        f'Setelah pembersihan, {evaluation["clean_rows"]} baris dibagi secara stratifikasi '
-        f'menjadi {evaluation["train_rows"]} data latih dan {evaluation["test_rows"]} data uji '
-        "(80:20, seed 42). Kombinasi fitur identik tidak dapat muncul di kedua set."
+    page_intro(
+        "Evaluasi Model",
+        "Bandingkan skor validasi silang dan periksa jenis kesalahan yang dibuat setiap model pada data uji.",
     )
-    st.success(f'Model tersimpan · {evaluation["winner"]}')
-    st.dataframe(score_table(evaluation["models"]))
-    st.caption("CV 5 fold dilakukan pada data latih. SD adalah simpangan baku skor antar-fold.")
-    model = st.selectbox("Model untuk diperiksa", list(evaluation["models"]),
-                         index=list(evaluation["models"]).index(evaluation["winner"]))
+    winner = evaluation["winner"]
+    metric_cards(
+        ("Rekaman latih", f'{evaluation["train_rows"]:,}'.replace(",", ".")),
+        ("Rekaman uji", evaluation["test_rows"]),
+        ("Macro F1 CV terbaik", f'{evaluation["models"][winner]["cv"]["mean"]:.2%}'),
+    )
+    with st.container(border=True, key="panel_model_scores"):
+        st.subheader("Perbandingan dua model")
+        st.html(f'<div class="ctg-finding">Model tersimpan <strong>{escape(winner)}</strong></div>')
+        st.dataframe(score_table(evaluation["models"]), width="stretch")
+        st.caption(
+            "Set latih dan uji dibagi secara stratifikasi (80:20, seed 42) setelah menghapus "
+            "duplikat persis dan baris dengan fitur identik serta label yang bertentangan. "
+            "CV 5 fold dilakukan pada set latih. SD menunjukkan simpangan baku skor antar-fold."
+        )
+    model = st.selectbox(
+        "Model untuk diperiksa", list(evaluation["models"]),
+        index=list(evaluation["models"]).index(winner),
+    )
     result = evaluation["models"][model]
     names = list(CLASSES.values())
-    left, right = st.columns(2)
+    matrix_column, report_column = st.columns([1, 1.2], gap="medium")
+    left = matrix_column.container(border=True, key="panel_matrix")
+    right = report_column.container(border=True, key="panel_report")
     left.subheader("Confusion matrix")
     matrix = pd.DataFrame(result["matrix"], index=names, columns=names)
     matrix.index.name = "Aktual"
     long = matrix.reset_index().melt(id_vars="Aktual", var_name="Prediksi", value_name="Jumlah")
     base = alt.Chart(long).encode(
-        x=alt.X("Prediksi:N", sort=names, title="Prediksi"),
+        x=alt.X("Prediksi:N", sort=names, title="Prediksi", axis=alt.Axis(labelAngle=0, labelLimit=85)),
         y=alt.Y("Aktual:N", sort=names, title="Aktual"),
         tooltip=["Aktual:N", "Prediksi:N", "Jumlah:Q"],
     )
-    heatmap = base.mark_rect().encode(
-        color=alt.Color("Jumlah:Q", scale=alt.Scale(scheme="tealblues"), legend=None)
+    heatmap = base.mark_rect(cornerRadius=5, stroke="white", strokeWidth=3).encode(
+        color=alt.Color("Jumlah:Q", scale=alt.Scale(range=["#e7f3ef", "#09645a"], type="sqrt"), legend=None)
     )
-    labels = base.mark_text(fontSize=17).encode(
+    labels = base.mark_text(fontSize=16, fontWeight="bold").encode(
         text="Jumlah:Q",
-        color=alt.condition(alt.datum.Jumlah > long["Jumlah"].max() / 2, alt.value("white"), alt.value("#132B3C")),
+        color=alt.condition(alt.datum.Jumlah > long["Jumlah"].max() * 0.4, alt.value("white"), alt.value("#142e32")),
     )
-    left.altair_chart((heatmap + labels).properties(height=245))
+    left.altair_chart(chart_style((heatmap + labels).properties(height=235)), theme=None, width="stretch")
     right.subheader("Metrik per kelas")
     report = pd.DataFrame(result["report"]).T.loc[names + ["macro avg", "weighted avg"]]
     report.index = names + ["Rata-rata macro", "Rata-rata tertimbang"]
@@ -183,27 +247,36 @@ def evaluate(evaluation):
     }))
     right.caption("Support menunjukkan jumlah data uji pada setiap kelas.")
     pathological = result["report"]["Pathological"]
-    st.write(
-        f'Pada kelas Pathological, model mengenali {matrix.loc["Pathological", "Pathological"]} '
-        f'dari {int(pathological["support"])} contoh uji (recall {pathological["recall"]:.2%}).'
+    left.html(
+        '<div class="ctg-finding">Pathological <strong>'
+        f'{matrix.loc["Pathological", "Pathological"]} dari {int(pathological["support"])}'
+        f'</strong> contoh dikenali (recall {pathological["recall"]:.2%}).</div>'
     )
     st.caption("Macro F1 memberi bobot yang sama pada setiap kelas. Silhouette Score digunakan untuk clustering.")
 
 
 def predict(evaluation):
-    st.title("Simulasi Klasifikasi")
+    page_intro(
+        "Simulasi Klasifikasi",
+        f'Gunakan contoh dari set uji atau edit fitur CTG untuk menjalankan model {evaluation["winner"]}.',
+    )
     st.info(LIMITATION)
-    st.write(f'Prediksi satu rekaman dengan model {evaluation["winner"]}. Edit fitur atau gunakan contoh dari set uji.')
     example = st.selectbox("Contoh berdasarkan label asli", list(evaluation["examples"]))
     values = evaluation["examples"][example]
     with st.form(f"predict_{example}"):
-        columns = st.columns(3)
+        st.subheader("Fitur rekaman CTG")
+        activity, variability, histogram = st.tabs(["Aktivitas CTG", "Variabilitas", "Histogram"])
         inputs = {}
-        for index, (key, label) in enumerate(FEATURES.items()):
-            inputs[key] = columns[index // 7].number_input(
-                label, value=float(values[key]), step=0.001, format="%.3f", key=f"{example}-{key}"
-            )
-        submitted = st.form_submit_button("Jalankan prediksi", type="primary")
+        features = list(FEATURES.items())
+        for tab, group in zip(
+            (activity, variability, histogram), (features[:7], features[7:11], features[11:]),
+        ):
+            columns = tab.columns(2)
+            for index, (key, label) in enumerate(group):
+                inputs[key] = columns[index % 2].number_input(
+                    label, value=float(values[key]), step=0.001, format="%.3f", key=f"{example}-{key}"
+                )
+        submitted = st.form_submit_button("Jalankan prediksi", type="primary", icon=":material/play_arrow:")
     if not submitted:
         return
     if any(value is None or not isfinite(value) for value in inputs.values()):
@@ -216,21 +289,37 @@ def predict(evaluation):
     model = load_model()
     sample = pd.DataFrame([inputs], columns=list(FEATURES))
     label = CLASSES[int(model.predict(sample)[0])]
-    st.subheader(f"Hasil prediksi · {label}")
-    if inputs == values:
-        st.write(f"Label asli contoh · {example}")
     probabilities = model.predict_proba(sample)[0]
-    table = pd.DataFrame({"Kelas": [CLASSES[int(code)] for code in model.classes_], "Skor": probabilities})
-    st.dataframe(table.style.format({"Skor": "{:.2%}"}), hide_index=True)
-    st.caption("Skor probabilitas keluaran model belum dikalibrasi.")
+    scores = pd.DataFrame({"Kelas": [CLASSES[int(code)] for code in model.classes_], "Skor": probabilities})
+    with st.container(border=True, key="panel_prediction"):
+        st.subheader(f"Hasil prediksi · {label}")
+        if inputs == values:
+            st.write(f"Label asli contoh · {example}")
+        st.altair_chart(chart_style(
+            alt.Chart(scores).mark_bar(cornerRadiusEnd=5, size=20).encode(
+                x=alt.X("Skor:Q", title="Skor model", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%")),
+                y=alt.Y("Kelas:N", sort=list(CLASSES.values()), title=None),
+                color=class_color().legend(None),
+                tooltip=["Kelas:N", alt.Tooltip("Skor:Q", format=".2%")],
+            ).properties(height=135)
+        ), theme=None, width="stretch")
+        metric_cards(*[(row.Kelas, f"{row.Skor:.2%}") for row in scores.itertuples(index=False)])
+        st.caption("Skor probabilitas keluaran model belum dikalibrasi.")
 
 
 raw, clean, evaluation, links = load_project()
-st.sidebar.title("Analisis CTG")
-st.sidebar.caption("Proyek Data Mining")
-st.navigation([
+pages = [
     st.Page(lambda: overview(evaluation, links), title="Ringkasan Proyek", icon=":material/home:", default=True),
     st.Page(lambda: eda(raw, clean), title="Eksplorasi Data (EDA)", icon=":material/insights:", url_path="eda"),
     st.Page(lambda: evaluate(evaluation), title="Evaluasi Model", icon=":material/analytics:", url_path="evaluasi"),
     st.Page(lambda: predict(evaluation), title="Simulasi Klasifikasi", icon=":material/science:", url_path="simulasi"),
-]).run()
+]
+current_page = st.navigation(pages, position="hidden")
+with st.sidebar:
+    st.html(
+        '<div class="ctg-brand"><span class="ctg-brand-mark" aria-hidden="true"></span>'
+        "<div><strong>Analisis CTG</strong><small>Proyek Data Mining</small></div></div>"
+    )
+    for page in pages:
+        st.page_link(page)
+current_page.run()
