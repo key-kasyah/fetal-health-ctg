@@ -41,7 +41,7 @@ Random Forest mengenali 32 dari 35 contoh Pathological (recall 91,43%) dan 42 da
 ## 4. URL proyek
 
 - [Repositori GitHub](https://github.com/key-kasyah/fetal-health-ctg)
-- URL aplikasi publik dicantumkan setelah deployment Streamlit Community Cloud.
+- [Aplikasi Streamlit](https://fetal-health-ctg-key-kasyah.streamlit.app/)
 
 ## Menjalankan aplikasi
 
