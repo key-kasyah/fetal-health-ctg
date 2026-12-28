@@ -39,20 +39,29 @@ def class_color():
 
 def page_intro(title, description, *, hero=False):
     style = "ctg-hero" if hero else "ctg-page"
-    trace = '<div class="ctg-trace" aria-hidden="true"><span></span></div>' if hero else ""
+    trace = (
+        '<figure class="ctg-signal">'
+        "<figcaption>Ilustrasi denyut jantung janin</figcaption>"
+        '<div class="ctg-signal-chart" aria-hidden="true">'
+        '<div class="ctg-signal-ticks"><span>160</span><span>140</span><span>120</span><span>100</span></div>'
+        '<div class="ctg-signal-grid"><div class="ctg-trace"></div></div>'
+        "</div>"
+        '<div class="ctg-signal-axis" aria-hidden="true"><span>bpm</span><span>Waktu →</span></div>'
+        "</figure>"
+    ) if hero else ""
     st.html(
-        f'<div class="{style}">{trace}<div class="ctg-copy">'
-        f"<h1>{escape(title)}</h1><p>{escape(description)}</p></div></div>"
+        f'<div class="{style}"><div class="ctg-copy">'
+        f"<h1>{escape(title)}</h1><p>{escape(description)}</p></div>{trace}</div>"
     )
 
 
 def metric_cards(*items):
     cards = "".join(
-        f'<div class="ctg-metric"><span>{escape(label)}</span>'
-        f"<strong>{escape(str(value))}</strong></div>"
+        f'<div class="ctg-metric"><dt>{escape(label)}</dt>'
+        f"<dd>{escape(str(value))}</dd></div>"
         for label, value in items
     )
-    st.html(f'<div class="ctg-metrics ctg-metrics-{len(items)}" style="--metric-count:{len(items)}">{cards}</div>')
+    st.html(f'<dl class="ctg-metrics ctg-metrics-{len(items)}" style="--metric-count:{len(items)}">{cards}</dl>')
 
 
 def chart_style(chart):
@@ -60,10 +69,10 @@ def chart_style(chart):
         chart.configure(background="transparent")
         .configure_view(strokeOpacity=0)
         .configure_axis(
-            domain=False, ticks=False, gridColor="#dce9e5", labelColor="#4a6468",
-            titleColor="#29484b", labelPadding=8, titlePadding=12, labelFontSize=12,
+            domain=False, ticks=False, gridColor="#dce5de", labelColor="#496056",
+            titleColor="#294b3d", labelPadding=8, titlePadding=12, labelFontSize=12,
         )
-        .configure_legend(labelColor="#29484b", titleColor="#29484b", labelFontSize=12)
+        .configure_legend(labelColor="#294b3d", titleColor="#294b3d", labelFontSize=12)
     )
 
 
@@ -290,20 +299,22 @@ def predict(evaluation):
     sample = pd.DataFrame([inputs], columns=list(FEATURES))
     label = CLASSES[int(model.predict(sample)[0])]
     probabilities = model.predict_proba(sample)[0]
-    scores = pd.DataFrame({"Kelas": [CLASSES[int(code)] for code in model.classes_], "Skor": probabilities})
     with st.container(border=True, key="panel_prediction"):
         st.subheader(f"Hasil prediksi · {label}")
         if inputs == values:
             st.write(f"Label asli contoh · {example}")
-        st.altair_chart(chart_style(
-            alt.Chart(scores).mark_bar(cornerRadiusEnd=5, size=20).encode(
-                x=alt.X("Skor:Q", title="Skor model", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%")),
-                y=alt.Y("Kelas:N", sort=list(CLASSES.values()), title=None),
-                color=class_color().legend(None),
-                tooltip=["Kelas:N", alt.Tooltip("Skor:Q", format=".2%")],
-            ).properties(height=135)
-        ), theme=None, width="stretch")
-        metric_cards(*[(row.Kelas, f"{row.Skor:.2%}") for row in scores.itertuples(index=False)])
+        scores = []
+        for code, probability in zip(model.classes_, probabilities):
+            name = CLASSES[int(code)]
+            color = COLORS[list(CLASSES).index(code)]
+            score = f"{probability:.2%}"
+            scores.append(
+                f'<div class="ctg-score"><dt>{escape(name)}</dt><dd><span>{score}</span>'
+                f'<div class="ctg-score-track" aria-hidden="true">'
+                f'<div class="ctg-score-fill" style="width:{score};background:{color}"></div></div>'
+                "</dd></div>"
+            )
+        st.html('<dl class="ctg-scores">' + "".join(scores) + "</dl>")
         st.caption("Skor probabilitas keluaran model belum dikalibrasi.")
 
 
