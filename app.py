@@ -186,6 +186,25 @@ def eda(raw, clean):
         f'<div class="ctg-finding"><strong>{escape(majority["Kelas"])}</strong> mencakup '
         f'{majority["Proporsi"]:.1%} dari {record_count} rekaman yang ditampilkan.</div>'
     )
+    raw_counts = raw[TARGET].map(CLASSES).value_counts().reindex(CLASSES.values(), fill_value=0)
+    clean_counts = clean[TARGET].map(CLASSES).value_counts().reindex(CLASSES.values(), fill_value=0)
+    comparison_rows = "".join(
+        "<tr>"
+        f"<th scope=\"row\">{escape(label)}</th>"
+        f"<td>{int(raw_counts[label]):,}</td>"
+        f"<td>{int(clean_counts[label]):,}</td>"
+        f"<td class=\"ctg-change\">{int(clean_counts[label] - raw_counts[label]):+,}</td>"
+        "</tr>"
+        for label in CLASSES.values()
+    )
+    distribution.html(
+        '<div class="ctg-compare-wrap"><div class="ctg-compare-heading">'
+        '<strong>Perubahan setelah pembersihan</strong>'
+        '<span>Angka negatif menunjukkan rekaman yang dihapus.</span></div>'
+        '<table class="ctg-compare"><thead><tr><th>Kelas</th><th>Data asli</th>'
+        '<th>Setelah dibersihkan</th><th>Selisih</th></tr></thead>'
+        f'<tbody>{comparison_rows}</tbody></table></div>'
+    )
 
     exploration = st.container(border=True, key="panel_exploration")
     exploration.subheader("Distribusi dan hubungan fitur")

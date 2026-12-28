@@ -287,6 +287,56 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     font-size: .92rem;
 }
 
+.ctg-compare-wrap {
+    margin-top: .9rem;
+    overflow: hidden;
+    border: 1px solid var(--ctg-border);
+    border-radius: .55rem;
+    background: #fff;
+}
+
+.ctg-compare-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .7rem .85rem;
+    border-bottom: 1px solid var(--ctg-border);
+    color: var(--ctg-ink);
+    font-size: .84rem;
+}
+
+.ctg-compare-heading span {
+    color: var(--ctg-muted);
+    font-size: .75rem;
+}
+
+.ctg-compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ctg-compare th,
+.ctg-compare td {
+    padding: .55rem .85rem;
+    border-bottom: 1px solid var(--ctg-border);
+    text-align: right;
+}
+
+.ctg-compare tr:last-child th,
+.ctg-compare tr:last-child td { border-bottom: 0; }
+
+.ctg-compare thead th {
+    color: var(--ctg-muted);
+    font-weight: 600;
+}
+
+.ctg-compare th:first-child { text-align: left; }
+.ctg-compare tbody th { color: var(--ctg-ink); font-weight: 600; }
+.ctg-compare .ctg-change { color: #8c3b35; font-weight: 700; }
+
 .ctg-distribution {
     --ctg-class-label-width: 6.1rem;
     --ctg-chart-end-padding: .8rem;
@@ -425,6 +475,8 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
 @media (max-width: 420px) {
     .ctg-metric dt { font-size: .74rem; }
     .ctg-distribution { --ctg-class-label-width: 5rem; --ctg-chart-end-padding: .3rem; }
+    .ctg-compare-heading { display: grid; gap: .2rem; }
+    .ctg-compare th, .ctg-compare td { padding: .5rem .35rem; font-size: .72rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
