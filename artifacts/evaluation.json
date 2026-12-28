@@ -1,0 +1,286 @@
+{
+  "winner": "Random Forest",
+  "raw_rows": 2126,
+  "clean_rows": 2109,
+  "train_rows": 1687,
+  "test_rows": 422,
+  "test_support": {
+    "Normal": 329,
+    "Suspect": 58,
+    "Pathological": 35
+  },
+  "models": {
+    "Logistic Regression": {
+      "cv": {
+        "mean": 0.784349763840948,
+        "std": 0.013696304280485313
+      },
+      "accuracy": 0.8720379146919431,
+      "report": {
+        "Normal": {
+          "precision": 0.9830508474576272,
+          "recall": 0.8814589665653495,
+          "f1-score": 0.9294871794871795,
+          "support": 329.0
+        },
+        "Suspect": {
+          "precision": 0.5833333333333334,
+          "recall": 0.8448275862068966,
+          "f1-score": 0.6901408450704225,
+          "support": 58.0
+        },
+        "Pathological": {
+          "precision": 0.6744186046511628,
+          "recall": 0.8285714285714286,
+          "f1-score": 0.7435897435897436,
+          "support": 35.0
+        },
+        "accuracy": 0.8720379146919431,
+        "macro avg": {
+          "precision": 0.7469342618140411,
+          "recall": 0.8516193271145583,
+          "f1-score": 0.7877392560491151,
+          "support": 422.0
+        },
+        "weighted avg": {
+          "precision": 0.9025159083167852,
+          "recall": 0.8720379146919431,
+          "f1-score": 0.881173204007127,
+          "support": 422.0
+        }
+      },
+      "matrix": [
+        [
+          290,
+          30,
+          9
+        ],
+        [
+          4,
+          49,
+          5
+        ],
+        [
+          1,
+          5,
+          29
+        ]
+      ]
+    },
+    "Random Forest": {
+      "cv": {
+        "mean": 0.8852933167198284,
+        "std": 0.028968532135933835
+      },
+      "accuracy": 0.9454976303317536,
+      "report": {
+        "Normal": {
+          "precision": 0.9502923976608187,
+          "recall": 0.9878419452887538,
+          "f1-score": 0.9687034277198212,
+          "support": 329.0
+        },
+        "Suspect": {
+          "precision": 0.8936170212765957,
+          "recall": 0.7241379310344828,
+          "f1-score": 0.8,
+          "support": 58.0
+        },
+        "Pathological": {
+          "precision": 0.9696969696969697,
+          "recall": 0.9142857142857143,
+          "f1-score": 0.9411764705882353,
+          "support": 35.0
+        },
+        "accuracy": 0.9454976303317536,
+        "macro avg": {
+          "precision": 0.9378687962114615,
+          "recall": 0.8754218635363169,
+          "f1-score": 0.9032932994360188,
+          "support": 422.0
+        },
+        "weighted avg": {
+          "precision": 0.9441122748906301,
+          "recall": 0.9454976303317536,
+          "f1-score": 0.9432336592189796,
+          "support": 422.0
+        }
+      },
+      "matrix": [
+        [
+          325,
+          4,
+          0
+        ],
+        [
+          15,
+          42,
+          1
+        ],
+        [
+          2,
+          1,
+          32
+        ]
+      ]
+    }
+  },
+  "examples": {
+    "Normal": {
+      "baseline value": 138.0,
+      "accelerations": 0.0,
+      "fetal_movement": 0.004,
+      "uterine_contractions": 0.0,
+      "light_decelerations": 0.0,
+      "severe_decelerations": 0.0,
+      "prolongued_decelerations": 0.0,
+      "abnormal_short_term_variability": 38.0,
+      "mean_value_of_short_term_variability": 1.2,
+      "percentage_of_time_with_abnormal_long_term_variability": 0.0,
+      "mean_value_of_long_term_variability": 16.5,
+      "histogram_width": 84.0,
+      "histogram_min": 71.0,
+      "histogram_max": 155.0,
+      "histogram_number_of_peaks": 4.0,
+      "histogram_number_of_zeroes": 0.0,
+      "histogram_mode": 144.0,
+      "histogram_mean": 140.0,
+      "histogram_median": 142.0,
+      "histogram_variance": 5.0,
+      "histogram_tendency": 1.0
+    },
+    "Suspect": {
+      "baseline value": 144.0,
+      "accelerations": 0.0,
+      "fetal_movement": 0.0,
+      "uterine_contractions": 0.006,
+      "light_decelerations": 0.0,
+      "severe_decelerations": 0.0,
+      "prolongued_decelerations": 0.0,
+      "abnormal_short_term_variability": 45.0,
+      "mean_value_of_short_term_variability": 0.7,
+      "percentage_of_time_with_abnormal_long_term_variability": 0.0,
+      "mean_value_of_long_term_variability": 9.8,
+      "histogram_width": 30.0,
+      "histogram_min": 139.0,
+      "histogram_max": 169.0,
+      "histogram_number_of_peaks": 2.0,
+      "histogram_number_of_zeroes": 0.0,
+      "histogram_mode": 157.0,
+      "histogram_mean": 155.0,
+      "histogram_median": 157.0,
+      "histogram_variance": 2.0,
+      "histogram_tendency": 0.0
+    },
+    "Pathological": {
+      "baseline value": 133.0,
+      "accelerations": 0.0,
+      "fetal_movement": 0.0,
+      "uterine_contractions": 0.0,
+      "light_decelerations": 0.0,
+      "severe_decelerations": 0.0,
+      "prolongued_decelerations": 0.0,
+      "abnormal_short_term_variability": 73.0,
+      "mean_value_of_short_term_variability": 0.3,
+      "percentage_of_time_with_abnormal_long_term_variability": 78.0,
+      "mean_value_of_long_term_variability": 3.6,
+      "histogram_width": 8.0,
+      "histogram_min": 131.0,
+      "histogram_max": 139.0,
+      "histogram_number_of_peaks": 1.0,
+      "histogram_number_of_zeroes": 0.0,
+      "histogram_mode": 134.0,
+      "histogram_mean": 134.0,
+      "histogram_median": 135.0,
+      "histogram_variance": 0.0,
+      "histogram_tendency": 0.0
+    }
+  },
+  "ranges": {
+    "baseline value": {
+      "min": 106.0,
+      "max": 160.0
+    },
+    "accelerations": {
+      "min": 0.0,
+      "max": 0.019
+    },
+    "fetal_movement": {
+      "min": 0.0,
+      "max": 0.481
+    },
+    "uterine_contractions": {
+      "min": 0.0,
+      "max": 0.015
+    },
+    "light_decelerations": {
+      "min": 0.0,
+      "max": 0.015
+    },
+    "severe_decelerations": {
+      "min": 0.0,
+      "max": 0.001
+    },
+    "prolongued_decelerations": {
+      "min": 0.0,
+      "max": 0.005
+    },
+    "abnormal_short_term_variability": {
+      "min": 12.0,
+      "max": 87.0
+    },
+    "mean_value_of_short_term_variability": {
+      "min": 0.2,
+      "max": 7.0
+    },
+    "percentage_of_time_with_abnormal_long_term_variability": {
+      "min": 0.0,
+      "max": 91.0
+    },
+    "mean_value_of_long_term_variability": {
+      "min": 0.0,
+      "max": 41.8
+    },
+    "histogram_width": {
+      "min": 3.0,
+      "max": 176.0
+    },
+    "histogram_min": {
+      "min": 50.0,
+      "max": 159.0
+    },
+    "histogram_max": {
+      "min": 122.0,
+      "max": 238.0
+    },
+    "histogram_number_of_peaks": {
+      "min": 0.0,
+      "max": 18.0
+    },
+    "histogram_number_of_zeroes": {
+      "min": 0.0,
+      "max": 10.0
+    },
+    "histogram_mode": {
+      "min": 60.0,
+      "max": 187.0
+    },
+    "histogram_mean": {
+      "min": 73.0,
+      "max": 182.0
+    },
+    "histogram_median": {
+      "min": 77.0,
+      "max": 186.0
+    },
+    "histogram_variance": {
+      "min": 0.0,
+      "max": 254.0
+    },
+    "histogram_tendency": {
+      "min": -1.0,
+      "max": 1.0
+    }
+  },
+  "sklearn_version": "1.7.2"
+}
