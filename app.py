@@ -9,7 +9,7 @@ import streamlit as st
 
 from project import (
     ARTIFACTS, BUSINESS_PROBLEM, CLASSES, COLORS, DATA_PROBLEM, FEATURES,
-    KAGGLE, LIMITATION, ROOT, TARGET, UCI, clean_data, read_data,
+    KAGGLE, ROOT, TARGET, UCI, clean_data, read_data,
 )
 
 
@@ -160,7 +160,6 @@ def overview(evaluation, links):
             else:
                 column.caption(f"{label} belum dipublikasikan.")
         st.markdown(f"[Dataset Kaggle]({KAGGLE}) · [Dataset sumber UCI]({UCI})")
-    st.info(LIMITATION)
 
 
 def eda(raw, clean):
@@ -286,7 +285,7 @@ def predict(evaluation):
         "Simulasi Klasifikasi",
         f'Gunakan contoh dari set uji atau edit fitur CTG untuk menjalankan model {evaluation["winner"]}.',
     )
-    st.info(LIMITATION)
+    st.caption("Simulasi untuk pembelajaran. Hasil prediksi bukan diagnosis medis.")
     example = st.selectbox("Contoh berdasarkan label asli", list(evaluation["examples"]))
     values = evaluation["examples"][example]
     with st.form(f"predict_{example}"):

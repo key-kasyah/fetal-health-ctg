@@ -46,10 +46,6 @@ DATA_PROBLEM = (
     "21 fitur numerik CTG sebagai klasifikasi multikelas terawasi. Kelas Normal "
     "mendominasi dataset, sehingga pemilihan model mengutamakan macro F1."
 )
-LIMITATION = (
-    "Prototipe edukasi. Hasil belum divalidasi pada populasi eksternal dan "
-    "tidak boleh digunakan untuk diagnosis atau keputusan medis."
-)
 
 
 def read_data():
