@@ -6,6 +6,7 @@ import altair as alt
 import joblib
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from project import (
     ARTIFACTS, BUSINESS_PROBLEM, CLASSES, COLORS, DATA_PROBLEM, FEATURES,
@@ -283,13 +284,18 @@ def evaluate(evaluation):
 def predict(evaluation):
     page_intro(
         "Simulasi Klasifikasi",
-        f'Gunakan contoh dari set uji atau edit fitur CTG untuk menjalankan model {evaluation["winner"]}.',
+        f'Isi fitur di ketiga tab atau pilih contoh dari set uji untuk menjalankan model {evaluation["winner"]}.',
     )
     st.caption("Simulasi untuk pembelajaran. Hasil prediksi bukan diagnosis medis.")
-    example = st.selectbox("Contoh berdasarkan label asli", list(evaluation["examples"]))
-    values = evaluation["examples"][example]
+    examples = evaluation["examples"]
+    example = st.selectbox(
+        "Mode pengisian", ["Isi manual", *examples],
+        format_func=lambda name: f"Contoh {name}" if name in examples else name,
+    )
+    values = examples.get(example, {})
     with st.form(f"predict_{example}"):
         st.subheader("Fitur rekaman CTG")
+        st.caption("Rentang setiap fitur menggunakan nilai minimum dan maksimum pada data latih.")
         activity, variability, histogram = st.container(key="ctg_feature_tabs").tabs(
             ["Aktivitas CTG", "Variabilitas", "Histogram"]
         )
@@ -300,19 +306,28 @@ def predict(evaluation):
         ):
             columns = tab.columns(2)
             for index, (key, label) in enumerate(group):
+                limits = evaluation["ranges"][key]
+                minimum, maximum = float(limits["min"]), float(limits["max"])
+                low = f"{minimum:g}".replace(".", ",")
+                high = f"{maximum:g}".replace(".", ",")
+                hint = f'{examples["Normal"][key]:g}'.replace(".", ",")
                 inputs[key] = columns[index % 2].number_input(
-                    label, value=float(values[key]), step=0.001, format="%.3f", key=f"{example}-{key}"
+                    f"{label}  \n:gray[Rentang {low}–{high}]",
+                    min_value=minimum, max_value=maximum, value=values.get(key),
+                    placeholder=f"Contoh: {hint}", step=0.001, format="%.3f", key=f"{example}-{key}",
                 )
         submitted = st.form_submit_button("Jalankan prediksi", type="primary", icon=":material/play_arrow:")
     if not submitted:
         return
-    if any(value is None or not isfinite(value) for value in inputs.values()):
-        st.error("Isi semua fitur dengan angka yang valid.")
+    incomplete = sum(value is None or not isfinite(value) for value in inputs.values())
+    if incomplete:
+        st.error(f"Masih ada {incomplete} input yang belum terisi dengan angka valid. Periksa ketiga tab atau pilih contoh.")
         return
     outside = [FEATURES[key] for key, value in inputs.items()
                if not evaluation["ranges"][key]["min"] <= value <= evaluation["ranges"][key]["max"]]
     if outside:
-        st.warning("Di luar rentang data latih · " + ", ".join(outside))
+        st.error("Nilai di luar rentang data latih · " + ", ".join(outside))
+        return
     model = load_model()
     sample = pd.DataFrame([inputs], columns=list(FEATURES))
     label = CLASSES[int(model.predict(sample)[0])]
@@ -334,6 +349,33 @@ def predict(evaluation):
             )
         st.html('<dl class="ctg-scores">' + "".join(scores) + "</dl>")
         st.caption("Skor probabilitas keluaran model belum dikalibrasi.")
+        scroll_to_prediction()
+
+
+def scroll_to_prediction():
+    # A fresh iframe runs the scroll even when consecutive submissions yield the same result.
+    st.session_state.prediction_scroll = st.session_state.get("prediction_scroll", 0) + 1
+    components.html(
+        f"""<!-- Prediction {st.session_state.prediction_scroll} -->
+        <script>
+            const panel = window.frameElement?.closest('.st-key-panel_prediction');
+            if (panel) {{
+                const view = panel.ownerDocument.defaultView;
+                view.requestAnimationFrame(() => {{
+                    const heading = panel.querySelector('h3');
+                    if (heading) {{
+                        heading.tabIndex = -1;
+                        heading.focus({{ preventScroll: true }});
+                    }}
+                    const reduced = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    panel.scrollIntoView({{ behavior: reduced ? 'auto' : 'smooth', block: 'start' }});
+                }});
+            }}
+        </script>
+        """,
+        height=0,
+        tab_index=-1,
+    )
 
 
 raw, clean, evaluation, links = load_project()

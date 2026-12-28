@@ -267,6 +267,15 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     box-shadow: 0 0 0 2px var(--ctg-teal);
 }
 
+.st-key-ctg_feature_tabs input::placeholder {
+    color: #64766c;
+    opacity: 1;
+}
+
+.st-key-panel_prediction {
+    scroll-margin-top: 3.5rem;
+}
+
 .st-key-ctg_feature_tabs [data-testid="stNumberInputContainer"] button {
     transition: transform 130ms var(--ctg-motion);
 }
