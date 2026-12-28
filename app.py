@@ -260,9 +260,11 @@ def evaluate(evaluation):
     heatmap = base.mark_rect(cornerRadius=5, stroke="white", strokeWidth=3).encode(
         color=alt.Color("Jumlah:Q", scale=alt.Scale(range=["#e7f3ef", "#09645a"], type="sqrt"), legend=None)
     )
+    # Vega expressions need a numeric literal rather than a NumPy scalar representation.
+    contrast_threshold = int(long["Jumlah"].max()) * 0.4
     labels = base.mark_text(fontSize=16, fontWeight="bold").encode(
         text="Jumlah:Q",
-        color=alt.condition(alt.datum.Jumlah > long["Jumlah"].max() * 0.4, alt.value("white"), alt.value("#142e32")),
+        color=alt.condition(alt.datum.Jumlah > contrast_threshold, alt.value("white"), alt.value("#142e32")),
     )
     left.altair_chart(chart_style((heatmap + labels).properties(height=235)), theme=None, width="stretch")
     right.subheader("Metrik per kelas")
