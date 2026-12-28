@@ -130,13 +130,6 @@
     background: #102d27;
 }
 
-.ctg-signal figcaption {
-    margin-bottom: .8rem;
-    color: #e2f0e7;
-    font-size: .8rem;
-    font-weight: 600;
-}
-
 .ctg-signal-chart {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -156,7 +149,8 @@
 .ctg-signal-axis { margin-top: .4rem; }
 
 .ctg-signal-grid {
-    display: grid;
+    position: relative;
+    overflow: hidden;
     border: 1px solid #52776b;
     background-image: linear-gradient(#92c3af30 1px, transparent 1px),
                       linear-gradient(90deg, #92c3af30 1px, transparent 1px);
@@ -164,26 +158,32 @@
 }
 
 .ctg-trace {
-    position: relative;
-    animation: ctg-draw 960ms var(--ctg-motion) 150ms both;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    animation: ctg-scroll 6s linear infinite;
 }
 
-.ctg-trace::before {
+.ctg-trace::before, .ctg-trace::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset-block: 0;
+    width: 50%;
     background: #b7e8b2;
     clip-path: polygon(
         0 40%, 4% 36%, 7% 43%, 10% 37%, 13% 42%, 17% 35%, 20% 43%, 23% 38%,
         27% 44%, 31% 35%, 34% 18%, 37% 11%, 40% 16%, 43% 29%, 46% 37%, 50% 41%,
         54% 35%, 57% 43%, 61% 37%, 64% 44%, 68% 40%, 71% 50%, 74% 59%, 77% 55%,
-        81% 46%, 84% 38%, 88% 43%, 91% 36%, 94% 42%, 97% 38%, 100% 41%,
-        100% 44%, 97% 41%, 94% 45%, 91% 39%, 88% 46%, 84% 41%, 81% 49%,
+        81% 46%, 84% 38%, 88% 43%, 91% 36%, 94% 42%, 97% 38%, 100% 40%,
+        100% 43%, 97% 41%, 94% 45%, 91% 39%, 88% 46%, 84% 41%, 81% 49%,
         77% 58%, 74% 62%, 71% 53%, 68% 43%, 64% 47%, 61% 40%, 57% 46%, 54% 38%,
         50% 44%, 46% 40%, 43% 32%, 40% 19%, 37% 14%, 34% 21%, 31% 38%, 27% 47%,
         23% 41%, 20% 46%, 17% 38%, 13% 45%, 10% 40%, 7% 46%, 4% 39%, 0 43%
     );
 }
+
+.ctg-trace::before { left: 0; }
+.ctg-trace::after { left: 50%; }
 
 .ctg-page {
     padding: .3rem 0 1.2rem;
@@ -308,9 +308,9 @@ div[class*="st-key-panel_"][data-testid="stVerticalBlock"], [data-testid="stForm
     to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes ctg-draw {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0); }
+@keyframes ctg-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
 }
 
 @keyframes ctg-score-fill {

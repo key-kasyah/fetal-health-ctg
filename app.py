@@ -40,8 +40,7 @@ def class_color():
 def page_intro(title, description, *, hero=False):
     style = "ctg-hero" if hero else "ctg-page"
     trace = (
-        '<figure class="ctg-signal">'
-        "<figcaption>Ilustrasi denyut jantung janin</figcaption>"
+        '<figure class="ctg-signal" aria-label="Monitor simulasi CTG">'
         '<div class="ctg-signal-chart" aria-hidden="true">'
         '<div class="ctg-signal-ticks"><span>160</span><span>140</span><span>120</span><span>100</span></div>'
         '<div class="ctg-signal-grid"><div class="ctg-trace"></div></div>'
